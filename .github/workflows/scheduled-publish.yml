@@ -1,0 +1,41 @@
+name: Astro Junction Scheduled Publisher
+
+on:
+  schedule:
+    # Checks Google Sheet every 30 minutes (24/7, free on public repo)
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: astro-junction-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-due-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Publish approved posts due in IST
+        env:
+          RESPECT_SCHEDULE: 'true'
+          SHEET_BRIDGE_URL: ${{ secrets.SHEET_BRIDGE_URL }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          LINKEDIN_TOKEN_ISSUED_AT: ${{ secrets.LINKEDIN_TOKEN_ISSUED_AT }}
+          LINKEDIN_VERSION: ${{ secrets.LINKEDIN_VERSION }}
+          META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION }}
+          META_FB_PAGE_ID: ${{ secrets.META_FB_PAGE_ID }}
+          META_FB_PAGE_TOKEN: ${{ secrets.META_FB_PAGE_TOKEN }}
+          META_IG_API_MODE: ${{ secrets.META_IG_API_MODE }}
+          META_IG_TOKEN: ${{ secrets.META_IG_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          META_IG_TOKEN_ISSUED_AT: ${{ secrets.META_IG_TOKEN_ISSUED_AT }}
+        run: node studio-runner/publish-all.js
